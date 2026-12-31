@@ -177,7 +177,10 @@ class MediaTranscribeApp(App):
 
     @work(thread=True)
     def run_transcription(self, source: str) -> None:
-        log = self.log_line
+        # Widgets may only be touched from the app's own thread.
+        def log(msg: str) -> None:
+            self.call_from_thread(self.log_line, msg)
+
         try:
             with tempfile.TemporaryDirectory(prefix="media-transcribe-") as tmp:
                 out_path = transcribe_media(source, self.cfg, Path(tmp), log)

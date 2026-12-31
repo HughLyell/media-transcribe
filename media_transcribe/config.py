@@ -39,9 +39,10 @@ class Config:
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         data = asdict(self)
         data.pop("extra", None)
-        CONFIG_PATH.write_text(json.dumps(data, indent=2) + "\n")
-        # Config contains the API key; keep it private.
+        # Config contains the API key; make it private before writing to it.
+        CONFIG_PATH.touch(mode=0o600)
         os.chmod(CONFIG_PATH, 0o600)
+        CONFIG_PATH.write_text(json.dumps(data, indent=2) + "\n")
 
     @classmethod
     def load(cls) -> "Config":
@@ -53,7 +54,7 @@ class Config:
         try:
             data = json.loads(CONFIG_PATH.read_text())
         except (json.JSONDecodeError, OSError):
-            return cls()
+            return cls(openai_api_key=os.environ.get("OPENAI_API_KEY", ""))
         known = {f for f in cls.__dataclass_fields__ if f != "extra"}
         cfg = cls(**{k: v for k, v in data.items() if k in known})
         if not cfg.openai_api_key:
