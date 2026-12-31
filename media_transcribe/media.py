@@ -16,7 +16,7 @@ VIDEO_EXTENSIONS = {
 }
 
 YOUTUBE_RE = re.compile(
-    r"(https?://)?(www\.)?(youtube\.com/(watch\?|shorts/|live/)|youtu\.be/)\S+"
+    r"(https?://)?((www|m|music)\.)?(youtube\.com/(watch\?|shorts/|live/)|youtu\.be/)\S+"
 )
 
 # Target for audio conversion: small, speech-friendly, well supported by Whisper.

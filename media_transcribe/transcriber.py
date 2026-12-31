@@ -120,7 +120,7 @@ def transcribe_media(source: str, cfg: Config, work_dir: Path, log=print) -> Pat
 
     chunks, title = prepare_audio(source, work_dir, cfg.chunk_bytes, log)
     try:
-        duration = probe_duration(chunks[0][0]) if len(chunks) == 1 else None
+        duration = chunks[-1][1] + probe_duration(chunks[-1][0])
         client = OpenAI(api_key=cfg.openai_api_key)
         segments = transcribe_chunks(client, chunks, cfg.model, cfg.language, log)
         if not segments:
